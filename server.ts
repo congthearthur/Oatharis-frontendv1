@@ -3,8 +3,12 @@ import type { Request, Response, NextFunction } from "express"
 import { GoogleGenAI } from "@google/genai"
 import { createClient } from "@supabase/supabase-js"
 import dotenv from "dotenv"
+import path from "path"
+import { fileURLToPath } from "url"
 
 dotenv.config()
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
 app.use(express.json())
@@ -106,6 +110,13 @@ app.post("/api/chat-title", requireAuth, async (req, res) => {
   } catch {
     res.json({ title: message.length > 30 ? message.substring(0, 30) + "..." : message })
   }
+})
+
+// Serve built frontend in production
+const distPath = path.join(__dirname, "dist")
+app.use(express.static(distPath))
+app.get("*", (_req, res) => {
+  res.sendFile(path.join(distPath, "index.html"))
 })
 
 const PORT = process.env.PORT || 3001
